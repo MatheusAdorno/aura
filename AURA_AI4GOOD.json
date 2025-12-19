@@ -1,0 +1,1633 @@
+{
+  "name": "AI4GOOD - BOT",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "AI4GOOD",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -3020,
+        540
+      ],
+      "id": "16940265-34c7-41c1-8056-4a4214809852",
+      "name": "Webhook",
+      "webhookId": "0eed2d88-7e0d-470e-b4d3-fe845bc85189"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3ea9bcdb-7993-476a-9560-cb40c4592767",
+              "leftValue": "={{ $json.thread_id }}",
+              "rightValue": "=",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2140,
+        560
+      ],
+      "id": "fe6fd307-b43a-4710-9398-a4489e5d3950",
+      "name": "User's thread is empty?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/threads",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "OpenAI-Beta",
+              "value": "assistants=v2"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1920,
+        360
+      ],
+      "id": "36f4745f-0566-475b-8800-5000aef2f3a5",
+      "name": "Create thread",
+      "credentials": {
+        "openAiApi": {
+          "id": "qKk84AbmNW3ScO5D",
+          "name": "AnkiForge"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "users",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cell_number",
+              "condition": "eq",
+              "keyValue": "={{ $('Webhook').item.json.body.data.key.remoteJid }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "thread_id",
+              "fieldValue": "={{ $json.id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -1700,
+        360
+      ],
+      "id": "e798c587-87bf-41ce-b1c4-7157ecce2d21",
+      "name": "Add thread to user",
+      "credentials": {
+        "supabaseApi": {
+          "id": "O0xC3gNMeC9h4Y5b",
+          "name": "AnkiForge"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.openai.com/v1/threads/{{ $('Get user').item.json.thread_id }}/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "OpenAI-Beta",
+              "value": "assistants=v2"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "role",
+              "value": "user"
+            },
+            {
+              "name": "content",
+              "value": "={{ $('Merge - Message').item.json['message'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -460,
+        680
+      ],
+      "id": "3afc5eae-c664-4f3c-affa-9d6a5621c70b",
+      "name": "Create message in OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "qKk84AbmNW3ScO5D",
+          "name": "AnkiForge"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.openai.com/v1/threads/{{ $('Get user').item.json.thread_id }}/runs ",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "OpenAI-Beta",
+              "value": "assistants=v2"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "assistant_id",
+              "value": "asst_QWkrqS50lWNOUrWfw807tpuw"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -240,
+        680
+      ],
+      "id": "b1416c59-49dc-421d-81e2-9f99a9998955",
+      "name": "Create run in OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "qKk84AbmNW3ScO5D",
+          "name": "AnkiForge"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "424c4389-b69b-43ab-80f0-3a28c8f25c0d",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "requires_action",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "requires_action"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4af13aae-c0a5-44e5-b24a-d2019950dea3",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "completed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "completed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "queued",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "ea2a6a9c-e529-4c1d-9eb0-dc4d38fa9c7c"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "queued"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "38fd4b38-5c00-48de-acf8-b20d203fa99e",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "in_progress",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "in_progress"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -20,
+        680
+      ],
+      "id": "f2034d5d-380c-46c1-b359-a9c93eca9f06",
+      "name": "Check run status"
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        200,
+        1240
+      ],
+      "id": "a189f894-7d67-4608-ac5d-8f0e76b10a04",
+      "name": "Wait for run change status",
+      "webhookId": "333f04f3-f5df-4415-8af6-04a4805967c7"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.openai.com/v1/threads/{{ $('Get user').item.json.thread_id }}/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "2"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "OpenAI-Beta",
+              "value": "assistants=v2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        200,
+        1060
+      ],
+      "id": "5dbe3b1a-fcea-491c-be9e-ec6b6aa45f2f",
+      "name": "List messages from thread",
+      "credentials": {
+        "openAiApi": {
+          "id": "qKk84AbmNW3ScO5D",
+          "name": "AnkiForge"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "AnkiForge",
+        "remoteJid": "={{ $('Webhook').item.json.body.data.key.remoteJid.split('@')[0] }}",
+        "messageText": "={{ $json.data[0].content[0].text.value.replace(/\\*\\*(.*?)\\*\\*/g, '*$1*') }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        420,
+        1060
+      ],
+      "id": "a3faf168-730c-4d72-8dd5-0a72e1b23f95",
+      "name": "Send message: Assistant's answer",
+      "credentials": {
+        "evolutionApi": {
+          "id": "0v23kROGfsGn4SM5",
+          "name": "AnkiForge"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        420,
+        660
+      ],
+      "id": "3514671b-ef7f-426e-b3c7-0b50ac0cce13",
+      "name": "Loop over functions"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "=required_action.submit_tool_outputs.tool_calls",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        200,
+        660
+      ],
+      "id": "bdc9a58e-645c-4548-b22b-daec0b1d8f8a",
+      "name": "Split out functions"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "baed6c20-7435-4726-9852-17036983bec3",
+              "name": "arguments",
+              "value": "={{ $json.function.arguments }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        840
+      ],
+      "id": "55940ffa-fb3c-4f11-8ffc-00c32d729aac",
+      "name": "Split arguments"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Split out functions').first().json.function.name }}",
+                    "rightValue": "=find_nearest_healthcare_facilities",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "d7ca4793-7625-4d9e-95ae-bb2003ccf38d"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "generate_stripe_customer_portal_link"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        860,
+        840
+      ],
+      "id": "cfcc0baa-be0f-4ca1-a9eb-1d164519f024",
+      "name": "Choose function"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"output\": \"Você deve ser redirecionado para:\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1060,
+        840
+      ],
+      "id": "f3a80f57-adad-4d8d-a259-0b7691a7b549",
+      "name": "Output"
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "concatenate",
+              "field": "output"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        1260,
+        840
+      ],
+      "id": "58157c5f-7283-4d3d-8170-3185454bbc41",
+      "name": "Summarize"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"tool_call_id\": \"{{ $('Split out functions').item.json.id }}\",\n  \"output\": \"{{ $json.concatenated_output }}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1460,
+        840
+      ],
+      "id": "6beafc7f-f6b4-4ea4-9590-129dfbf1c861",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        640,
+        460
+      ],
+      "id": "abd1bab0-8a7f-4cb6-89b8-9148070b3b70",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e38cfcf4-20c6-4206-b235-efe9b44c8080",
+              "name": "output",
+              "value": "={{ $json.data }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        840,
+        460
+      ],
+      "id": "96659acd-7975-4fc3-8393-09d1decec7ce",
+      "name": "Prepare output"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.openai.com/v1/threads/{{ $('Retrieve run').first().json.thread_id }}/runs/{{ $('Retrieve run').first().json.id }}/submit_tool_outputs",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "OpenAI-Beta",
+              "value": "assistants=v2"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"tool_outputs\": {{ $json.output }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        460
+      ],
+      "id": "44c1c737-9338-41d2-af88-ea02140ec9c8",
+      "name": "Submit tool output",
+      "credentials": {
+        "openAiApi": {
+          "id": "qKk84AbmNW3ScO5D",
+          "name": "AnkiForge"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.openai.com/v1/threads/{{ $json.thread_id }}/runs/{{ $json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "OpenAI-Beta",
+              "value": "assistants=v2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        420,
+        1240
+      ],
+      "id": "40a72cd2-155f-41da-b682-8d46a8c673b1",
+      "name": "Retrieve run",
+      "credentials": {
+        "openAiApi": {
+          "id": "qKk84AbmNW3ScO5D",
+          "name": "AnkiForge"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "users",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "cell_number",
+              "fieldValue": "={{ $('Webhook').item.json.body.data.key.remoteJid }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -2380,
+        400
+      ],
+      "id": "bcac698b-853a-41d3-8071-fa4f73982614",
+      "name": "Register user",
+      "credentials": {
+        "supabaseApi": {
+          "id": "O0xC3gNMeC9h4Y5b",
+          "name": "AnkiForge"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "users",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cell_number",
+              "keyValue": "={{ $('Webhook').item.json.body.data.key.remoteJid }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -2800,
+        540
+      ],
+      "id": "11fe3ffb-80c4-4ec5-ad0c-62f6fabdc59d",
+      "name": "Get user",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "O0xC3gNMeC9h4Y5b",
+          "name": "AnkiForge"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "172dedd7-c9b3-4c39-94ab-da16cbf68a84",
+              "leftValue": "={{ $json }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2620,
+        540
+      ],
+      "id": "21c07153-ac8b-4c6a-9d41-ac452d21add2",
+      "name": "Didn't find any user?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/audio/transcriptions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "whisper-1"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "language",
+              "value": "pt"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "af27df21-0901-4f87-beea-dd789c77e382",
+      "name": "Transcribe audio - Whisper",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1080,
+        820
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "qKk84AbmNW3ScO5D",
+          "name": "AnkiForge"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3fd35ef8-633f-4bd3-9332-11c918e787b0",
+              "name": "message",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "05c239b8-63d4-4f88-8931-976627c4a499",
+      "name": "Set message from audio",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -880,
+        820
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "body.data.message.base64",
+        "options": {
+          "fileName": "audio",
+          "mimeType": "audio/mp4"
+        }
+      },
+      "id": "1f4586e6-bdb8-4bf8-b07f-c88ae74300c1",
+      "name": "Convert to File",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        -1300,
+        820
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "fae0f5b8-ced2-4e87-b3d7-265d7e00d1b9",
+      "name": "Merge - Message",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        -660,
+        680
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Webhook').item.json.body.data.messageType }}",
+                    "rightValue": "=conversation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "e9de024b-9040-4ec8-8679-f2f97f0524c9"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "ca395370-a6de-4448-9b5f-b52e76ad1380",
+                    "leftValue": "={{ $('Webhook').item.json.body.data.messageType }}",
+                    "rightValue": "extendedTextMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text_from_group"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "df68048d-08ba-4890-b415-5df50d3c1aa7",
+                    "leftValue": "={{ $('Webhook').item.json.body.data.messageType }}",
+                    "rightValue": "image",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Image"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "0003a75b-b495-49e0-a947-c72c17367209",
+                    "leftValue": "={{ $('Webhook').item.json.body.data.messageType }}",
+                    "rightValue": "audioMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "a51d4e10-0b39-4a68-9e1a-3dd4a5b3cbd1",
+                    "leftValue": "={{ $('Webhook').item.json.body.data.messageType }}",
+                    "rightValue": "locationMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Location"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4b152f28-d1a2-4af5-bd21-b6e3ef008ec6",
+      "name": "Select the type of the message",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        -1940,
+        680
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1202fd9-3eaf-4502-8e79-0052091551d6",
+              "name": "body.data.message.base64",
+              "value": "={{ $('Webhook').item.json.body.data.message.base64 }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "237abeb2-6a9b-46c9-8f75-1deeaea8f3bd",
+      "name": "Get audio base64",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1720,
+        820
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "52450b17-2144-4489-aa6b-bea8fbaa1661",
+              "name": "=message",
+              "value": "={{ $('Webhook').item.json.body.data.message.conversation }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8322e086-3d53-4090-a4d2-9fb007574d07",
+      "name": "Edit Fields1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1200,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "52450b17-2144-4489-aa6b-bea8fbaa1661",
+              "name": "=message",
+              "value": "=Latitude: {{ $('Webhook').item.json.body.data.message.locationMessage.degreesLatitude }};\nLongitude: {{ $('Webhook').item.json.body.data.message.locationMessage.degreesLongitude }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d58092f0-73c4-4ad6-acdb-973b1b186e35",
+      "name": "Edit Fields2",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1200,
+        1060
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -260,
+        880
+      ],
+      "id": "80e5ae2b-5260-49c2-b1f8-1fdac2ce16e1",
+      "name": "Wait1",
+      "webhookId": "58ee1528-1a8a-4823-81f8-59632775bdbf"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.matheusadorno.com",
+            "user-agent": "axios/1.12.2",
+            "content-length": "1748",
+            "accept": "application/json, text/plain, */*",
+            "accept-encoding": "gzip, compress, deflate, br",
+            "content-type": "application/json",
+            "x-forwarded-for": "172.18.0.1",
+            "x-forwarded-host": "n8n.matheusadorno.com",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "d536a9f4a5f3",
+            "x-real-ip": "172.18.0.1"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "event": "messages.upsert",
+            "instance": "AnkiForge",
+            "data": {
+              "key": {
+                "remoteJid": "556299646313@s.whatsapp.net",
+                "remoteJidAlt": "556299646313@s.whatsapp.net",
+                "fromMe": false,
+                "id": "ACBE6FBBA7675B629E8DA8F22B2CB928"
+              },
+              "pushName": "Matheus Adorno",
+              "status": "DELIVERY_ACK",
+              "message": {
+                "locationMessage": {
+                  "degreesLatitude": -23.5639363,
+                  "degreesLongitude": -46.647791,
+                  "contextInfo": {
+                    "mentionedJid": [],
+                    "groupMentions": [],
+                    "entryPointConversionSource": "global_search_new_chat",
+                    "entryPointConversionApp": "whatsapp",
+                    "entryPointConversionDelaySeconds": 3
+                  }
+                },
+                "messageContextInfo": {
+                  "deviceListMetadata": {
+                    "senderKeyIndexes": [],
+                    "recipientKeyIndexes": [],
+                    "senderKeyHash": {
+                      "0": 112,
+                      "1": 230,
+                      "2": 40,
+                      "3": 201,
+                      "4": 33,
+                      "5": 255,
+                      "6": 66,
+                      "7": 177,
+                      "8": 236,
+                      "9": 9
+                    },
+                    "senderTimestamp": 1765392758,
+                    "recipientKeyHash": {
+                      "0": 192,
+                      "1": 193,
+                      "2": 80,
+                      "3": 178,
+                      "4": 30,
+                      "5": 166,
+                      "6": 172,
+                      "7": 220,
+                      "8": 152,
+                      "9": 116
+                    },
+                    "recipientTimestamp": 1764461094
+                  },
+                  "deviceListMetadataVersion": 2,
+                  "messageSecret": {
+                    "0": 156,
+                    "1": 111,
+                    "2": 205,
+                    "3": 136,
+                    "4": 105,
+                    "5": 197,
+                    "6": 209,
+                    "7": 247,
+                    "8": 222,
+                    "9": 254,
+                    "10": 147,
+                    "11": 126,
+                    "12": 187,
+                    "13": 12,
+                    "14": 110,
+                    "15": 67,
+                    "16": 33,
+                    "17": 204,
+                    "18": 157,
+                    "19": 73,
+                    "20": 10,
+                    "21": 212,
+                    "22": 38,
+                    "23": 212,
+                    "24": 233,
+                    "25": 118,
+                    "26": 243,
+                    "27": 26,
+                    "28": 245,
+                    "29": 131,
+                    "30": 1,
+                    "31": 22
+                  }
+                }
+              },
+              "contextInfo": {
+                "mentionedJid": [],
+                "groupMentions": [],
+                "entryPointConversionSource": "global_search_new_chat",
+                "entryPointConversionApp": "whatsapp",
+                "entryPointConversionDelaySeconds": 3
+              },
+              "messageType": "locationMessage",
+              "messageTimestamp": 1765827483,
+              "instanceId": "47707fa9-d3dc-42fc-bc5e-cddce3fe9d7f",
+              "source": "android"
+            },
+            "destination": "https://n8n.matheusadorno.com/webhook/AI4GOOD",
+            "date_time": "2025-12-15T16:38:03.712Z",
+            "sender": "551151071582@s.whatsapp.net",
+            "server_url": "https://evolution.matheusadorno.com",
+            "apikey": "43040C85BB19-400A-806A-5E269599F209"
+          },
+          "webhookUrl": "https://automations-n8n-novo.nh9uw5.easypanel.host/webhook/AI4GOOD",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get user",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "User's thread is empty?": {
+      "main": [
+        [
+          {
+            "node": "Create thread",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Select the type of the message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create thread": {
+      "main": [
+        [
+          {
+            "node": "Add thread to user",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add thread to user": {
+      "main": [
+        [
+          {
+            "node": "Get user",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create message in OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Create run in OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create run in OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Check run status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check run status": {
+      "main": [
+        [
+          {
+            "node": "Split out functions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "List messages from thread",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait for run change status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait for run change status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for run change status": {
+      "main": [
+        [
+          {
+            "node": "Retrieve run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List messages from thread": {
+      "main": [
+        [
+          {
+            "node": "Send message: Assistant's answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop over functions": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Split arguments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split out functions": {
+      "main": [
+        [
+          {
+            "node": "Loop over functions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split arguments": {
+      "main": [
+        [
+          {
+            "node": "Choose function",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose function": {
+      "main": [
+        [
+          {
+            "node": "Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Output": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Loop over functions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Prepare output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare output": {
+      "main": [
+        [
+          {
+            "node": "Submit tool output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve run": {
+      "main": [
+        [
+          {
+            "node": "Check run status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit tool output": {
+      "main": [
+        [
+          {
+            "node": "Check run status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register user": {
+      "main": [
+        [
+          {
+            "node": "User's thread is empty?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get user": {
+      "main": [
+        [
+          {
+            "node": "Didn't find any user?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Didn't find any user?": {
+      "main": [
+        [
+          {
+            "node": "Register user",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "User's thread is empty?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe audio - Whisper": {
+      "main": [
+        [
+          {
+            "node": "Set message from audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set message from audio": {
+      "main": [
+        [
+          {
+            "node": "Merge - Message",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Transcribe audio - Whisper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select the type of the message": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [
+          {
+            "node": "Get audio base64",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get audio base64": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Merge - Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge - Message": {
+      "main": [
+        [
+          {
+            "node": "Create message in OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Merge - Message",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Create message in OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e2a4d768-1dcd-472e-9548-677394c42cc7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8b551a4cea56b1a5899f487c82f46f2ffc9c9699630314f643759588f097a8ea"
+  },
+  "id": "q3X2m7TKHLKPDYLJ",
+  "tags": []
+}
